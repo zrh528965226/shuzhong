@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>树木固碳探究 - 地理课堂活动</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+    --primary-dark:#2D6A4F;
+    --primary-mid:#40916C;
+    --accent-red:#DC2626;
+    --accent-green:#16A34A;
+    --accent-orange:#F59E0B;
+    --bg-body:#e8edeb;
+    --bg-module:#ffffff;
+    --bg-question:#f4f8f6;
+    --bg-chart:#f4f8f6;
+    --bg-answer:#f0f7f3;
+    --border-gray:#D1D5DB;
+    --text-title:#1B4332;
+    --text-question:#111827;
+    --text-normal:#374151;
+    --shadow-soft:0 4px 12px rgba(0,0,0,0.06);
+}
+body{
+    background-color:var(--bg-body);
+    padding:16px 8px;
+    line-height:1.7;
+    font-family:"Microsoft YaHei","微软雅黑",sans-serif;
+}
+.container{
+    max-width:1400px;
+    width:100%;
+    margin:0 auto;
+}
+.step-title{
+    text-align:center;
+    color:var(--primary-dark);
+    margin:12px 0 20px;
+    font-size:26px;
+    font-weight:700;
+}
+#step1{display:block;}
+.tree-grid{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:16px;
+    margin:10px 0;
+}
+.tree-card{
+    background:var(--bg-module);
+    border-radius:12px;
+    padding:12px;
+    cursor:pointer;
+    border:3px solid transparent;
+    transition:all 0.3s ease;
+    box-shadow:var(--shadow-soft);
+    display:flex;
+    flex-direction:column;
+    height:480px;
+}
+.tree-card:hover{
+    transform:translateY(-3px);
+    box-shadow:0 6px 14px rgba(0,0,0,0.1);
+}
+.tree-card.selected{
+    border-color:var(--primary-dark);
+    background:rgba(233,245,233,0.9);
+}
+.tree-img-box{
+    width:100%;
+    height:280px;
+    flex-shrink:0;
+    margin-bottom:12px;
+    border-radius:8px;
+    overflow:hidden;
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
+}
+.tree-text-wrap{
+    flex-grow:1;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    text-align:center;
+}
+.tree-card h3{
+    font-size:20px;
+    font-weight:700;
+    pointer-events:none;
+    color:var(--text-title);
+}
+.tree-info{
+    padding:8px;
+    background:#f1f8f4;
+    border-radius:6px;
+    text-align:left;
+    line-height:1.65;
+    font-size:15px;
+    font-weight:600;
+    color:var(--text-normal);
+    pointer-events:none;
+}
+.btn-box{
+    text-align:center;
+    margin:18px 0;
+    display:flex;
+    gap:14px;
+    justify-content:center;
+    flex-wrap:wrap;
+}
+.next-btn,.prev-btn,.reset-btn,.show-all-btn,.check-btn,.hint-btn{
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    transition:all 0.2s ease;
+    color:#fff;
+    font-weight:600;
+    font-size:16px;
+}
+.next-btn{
+    background:var(--primary-dark);
+    padding:12px 32px;
+    font-size:18px;
+}
+.next-btn:hover{background:#23543e;transform:scale(1.02);}
+.prev-btn,.reset-btn{padding:9px 20px;}
+.prev-btn{background:var(--text-normal);}
+.prev-btn:hover{background:#27272a;}
+.reset-btn{background:var(--accent-orange);}
+.reset-btn:hover{background:#d97706;}
+.show-all-btn,.check-btn,.hint-btn{
+    background:var(--primary-mid);
+    padding:8px 16px;
+    margin-top:12px;
+    margin-right:8px;
+}
+.show-all-btn:hover,.check-btn:hover,.hint-btn:hover{background:var(--primary-dark);}
+#step2{display:none;}
+.module-row{
+    display:flex;
+    gap:18px;
+    margin-bottom:18px;
+    flex-wrap:wrap;
+}
+.module{
+    background:var(--bg-module);
+    border-radius:12px;
+    padding:18px;
+    box-shadow:var(--shadow-soft);
+    flex:1;
+    min-width:500px;
+}
+.module-header{
+    display:flex;
+    align-items:baseline;
+    gap:12px;
+    margin-bottom:16px;
+}
+.module-header h2{
+    color:var(--primary-dark);
+    font-size:22px;
+    font-weight:700;
+}
+.module-tip{font-size:15px;color:#6B7280;}
+.data-table{
+    width:100%;
+    border-collapse:collapse;
+    margin:12px 0;
+    background:#fff;
+}
+.data-table th,.data-table td{
+    border:1px solid var(--border-gray);
+    padding:10px 8px;
+    text-align:center;
+    font-size:15px;
+}
+.data-table th{
+    background:rgba(216,243,220,0.85);
+    cursor:pointer;
+    user-select:none;
+    font-weight:700;
+}
+.data-table th:hover{background:rgba(183,228,199,0.9);}
+.data-table td:first-child{font-weight:600;color:var(--text-question);}
+.data-table .tree-name-highlight{
+    background:rgba(255,242,204,0.9)!important;
+    color:#92400E!important;
+    font-weight:700;
+}
+.data-table .highlight-col{background:rgba(255,249,196,0.85)!important;font-weight:600;}
+.data-table .carbon-col{
+    background:rgba(255,232,232,0.9)!important;
+    font-weight:700;
+    color:var(--accent-red);
+}
+.chart-box{
+    height:340px;
+    margin:12px 0;
+    background:var(--bg-chart);
+    border-radius:8px;
+    padding:10px;
+}
+.legend-filter{
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px 18px;
+    justify-content:center;
+    margin-bottom:12px;
+}
+.legend-item{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    cursor:pointer;
+    font-size:15px;
+    padding:5px 8px;
+    border-radius:6px;
+}
+.legend-item.active{background:rgba(209,250,229,0.8);font-weight:600;}
+.legend-color{width:18px;height:18px;border-radius:4px;}
+.carbon-legend{
+    border:2px solid var(--accent-red);
+    background:rgba(255,232,232,0.85);
+    font-weight:700;
+    color:var(--accent-red);
+}
+.module-full{width:100%;min-width:auto;}
+.exercise-content{display:flex;gap:22px;flex-wrap:wrap;}
+.exercise-left{flex:2.2;min-width:520px;}
+.exercise-right{
+    flex:1;
+    min-width:300px;
+    background:var(--bg-answer);
+    border-radius:8px;
+    padding:18px;
+}
+.question-list{line-height:1.8;}
+.question-item{
+    margin-bottom:18px;
+    padding:16px;
+    border-radius:10px;
+    background:var(--bg-question);
+    border:1px solid var(--border-gray);
+}
+.question-item.collapsed .q-content{display:none;}
+.q-title{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:8px;
+}
+.q-title span{font-size:19px;font-weight:700;color:var(--text-title);}
+.toggle-btn{
+    color:var(--primary-dark);
+    font-size:14px;
+    padding:3px 6px;
+    border:1px solid var(--primary-dark);
+    border-radius:4px;
+    background:#fff;
+    cursor:pointer;
+}
+.question-item p{
+    margin-bottom:10px;
+    color:var(--text-question);
+    font-weight:600;
+    font-size:16px;
+}
+select,.answer-input{
+    padding:7px 8px;
+    border:1px solid var(--border-gray);
+    border-radius:6px;
+    font-size:16px;
+    font-family:inherit;
+    background:#fff;
+}
+.opt-group{
+    display:inline-flex;
+    align-items:center;
+    background:rgba(82,183,136,0.12);
+    padding:5px 10px;
+    border-radius:6px;
+    margin:0 8px;
+}
+.opt-group.active{background:rgba(82,183,136,0.28);}
+.radio-option{
+    display:inline-block;
+    border:1px solid #999;
+    border-radius:4px;
+    padding:4px 14px;
+    margin:0 5px;
+    cursor:pointer;
+    user-select:none;
+    font-size:16px;
+    background:#fff;
+}
+.radio-option.active{
+    border-color:#f59e0b;
+    background:#fff9c4;
+    color:#b45309;
+    font-weight:700;
+    transform:scale(1.03);
+}
+.q3-row{
+    margin:12px 0;
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:8px;
+}
+.result{margin-top:8px;font-weight:700;font-size:16px;}
+.correct{color:var(--accent-green);}
+.wrong{color:var(--accent-red);font-weight:700;}
+#q2,#q3,#q4{display:none;}
+.exercise-right h3{
+    color:var(--primary-dark);
+    font-size:20px;
+    font-weight:700;
+    margin-bottom:16px;
+}
+.answer-item{
+    margin-bottom:16px;
+    display:none;
+    padding-bottom:10px;
+    border-bottom:1px solid #d3e4db;
+}
+.answer-item.show{display:block;}
+.answer-item h4{
+    font-size:17px;
+    color:var(--text-title);
+    font-weight:700;
+    margin-bottom:6px;
+}
+.answer-item p{font-size:15px;color:var(--text-normal);line-height:1.8;}
+.answer-standard{font-weight:700;}
+.answer-extra{font-weight:700;color:var(--primary-dark);}
+.tip-text{
+    display:none;
+    margin:8px 0;
+    padding:8px;
+    background:rgba(116,198,157,0.25);
+    border-radius:6px;
+    font-size:15px;
+}
+.tip-text.show{display:block;}
+</style>
+</head>
+<body>
+<div class="container">
+<div id="step1">
+<h2 class="step-title">任务一：根据树木图片和信息卡片，选取你认为固碳能力较强和较弱的四种树木</h2>
+<div class="tree-grid" id="treeGridWrap">
+
+<div class="tree-card" onclick="treeCardClick(this)" data-name="蓝花楹" data-type="乔木" data-evergreen="落叶" data-speed="中" data-growth="4-9月" data-height="15" data-crown="10" data-dbh="48" data-carbon="24">
+    <div class="tree-img-box" style="background-image:url('https://cdn.jsdelivr.net/gh/zz21005/img-stroage@main/1lanhuaying.jpg');"></div>
+    <div class="tree-text-wrap">
+        <h3>蓝花楹</h3>
+        <div class="tree-info">树种：乔木、落叶<br>生长速度：中等<br>生长期：4-9月</div>
+    </div>
+</div>
+
+<div class="tree-card" onclick="treeCardClick(this)" data-name="榕树" data-type="乔木" data-evergreen="常绿" data-speed="中" data-growth="全年" data-height="25" data-crown="15" data-dbh="65" data-carbon="32">
+    <div class="tree-img-box" style="background-image:url('https://cdn.jsdelivr.net/gh/zz21005/img-stroage@main/2rongshu.jpg');"></div>
+    <div class="tree-text-wrap">
+        <h3>榕树</h3>
+        <div class="tree-info">树种：乔木、常绿<br>生长速度：中等<br>生长期：全年常绿生长</div>
+    </div>
+</div>
+
+<div class="tree-card" onclick="treeCardClick(this)" data-name="樟树" data-type="乔木" data-evergreen="常绿" data-speed="慢" data-growth="全年" data-height="22" data-crown="12" data-dbh="58" data-carbon="29">
+    <div class="tree-img-box" style="background-image:url('https://cdn.jsdelivr.net/gh/zz21005/img-stroage@main/3zhangshu.jpg');"></div>
+    <div class="tree-text-wrap">
+        <h3>樟树</h3>
+        <div class="tree-info">树种：乔木、常绿<br>生长速度：缓慢<br>生长期：全年常绿生长</div>
+    </div>
+</div>
+
+<div class="tree-card" onclick="treeCardClick(this)" data-name="美丽异木棉" data-type="乔木" data-evergreen="落叶" data-speed="快" data-growth="3-9月" data-height="20" data-crown="11" data-dbh="52" data-carbon="27">
+    <div class="tree-img-box" style="background-image:url('https://cdn.jsdelivr.net/gh/zz21005/img-stroage@main/4meiliyimumian.jpg');"></div>
+    <div class="tree-text-wrap">
+        <h3>美丽异木棉</h3>
+        <div class="tree-info">树种：乔木、落叶<br>生长速度：较快<br>生长期：3-9月</div>
+    </div>
+</div>
+
+<div class="tree-card" onclick="treeCardClick(this)" data-name="秋枫" data-type="乔木" data-evergreen="常绿" data-speed="中" data-growth="全年" data-height="23" data-crown="13" data-dbh="60" data-carbon="30">
+    <div class="tree-img-box" style="background-image:url('https://cdn.jsdelivr.net/gh/zz21005/img-stroage@main/5qiufeng.jpg');"></div>
+    <div class="tree-text-wrap">
+        <h3>秋枫</h3>
+        <div class="tree-info">树种：乔木、常绿<br>生长速度：中等<br>生长期：全年常绿生长</div>
+    </div>
+</div>
+
+<div class="tree-card" onclick="treeCardClick(this)" data-name="灰莉" data-type="灌木" data-evergreen="常绿" data-speed="慢" data-growth="全年" data-height="4" data-crown="3" data-dbh="12" data-carbon="9">
+    <div class="tree-img-box" style="background-image:url('https://cdn.jsdelivr.net/gh/zz21005/img-stroage@main/6huili.jpg');"></div>
+    <div class="tree-text-wrap">
+        <h3>灰莉</h3>
+        <div class="tree-info">树种：灌木、常绿<br>生长速度：缓慢<br>生长期：全年常绿生长</div>
+    </div>
+</div>
+
+<div class="tree-card" onclick="treeCardClick(this)" data-name="小叶榄仁" data-type="乔木" data-evergreen="落叶" data-speed="中" data-growth="4-11月" data-height="19" data-crown="9" data-dbh="45" data-carbon="23">
+    <div class="tree-img-box" style="background-image:url('https://cdn.jsdelivr.net/gh/zz21005/img-stroage@main/7xiaoyerenlan.jpg');"></div>
+    <div class="tree-text-wrap">
+        <h3>小叶榄仁</h3>
+        <div class="tree-info">树种：乔木、落叶<br>生长速度：中等<br>生长期：4-11月</div>
+    </div>
+</div>
+
+<div class="tree-card" onclick="treeCardClick(this)" data-name="红桤树" data-type="乔木" data-evergreen="落叶" data-speed="快" data-growth="3-10月" data-height="21" data-crown="10" data-dbh="50" data-carbon="26">
+    <div class="tree-img-box" style="background-image:url('https://cdn.jsdelivr.net/gh/zz21005/img-stroage@main/8hongqishu.jpg');"></div>
+    <div class="tree-text-wrap">
+        <h3>红桤树</h3>
+        <div class="tree-info">树种：乔木、落叶<br>生长速度：较快<br>生长期：3-10月</div>
+    </div>
+</div>
+
+<div class="tree-card" onclick="treeCardClick(this)" data-name="鸡蛋花树" data-type="小乔木" data-evergreen="落叶" data-speed="慢" data-growth="5-8月" data-height="7" data-crown="5" data-dbh="18" data-carbon="11">
+    <div class="tree-img-box" style="background-image:url('https://cdn.jsdelivr.net/gh/zz21005/img-stroage@main/9jidanhuashu.jpg');"></div>
+    <div class="tree-text-wrap">
+        <h3>鸡蛋花树</h3>
+        <div class="tree-info">树种：小乔木、落叶<br>生长速度：缓慢<br>生长期：5-8月</div>
+    </div>
+</div>
+
+<div class="tree-card" onclick="treeCardClick(this)" data-name="黄花风铃木" data-type="乔木" data-evergreen="落叶" data-speed="中" data-growth="4-9月" data-height="12" data-crown="7" data-dbh="30" data-carbon="16">
+    <div class="tree-img-box" style="background-image:url('https://cdn.jsdelivr.net/gh/zz21005/img-stroage@main/10huanghuafenglimu.jpg');"></div>
+    <div class="tree-text-wrap">
+        <h3>黄花风铃木</h3>
+        <div class="tree-info">树种：乔木、落叶<br>生长速度：中等<br>生长期：4-9月</div>
+    </div>
+</div>
+
+</div>
+<div class="btn-box">
+    <button class="next-btn" onclick="nextStep()">下一步 →</button>
+</div>
+</div>
+
+<div id="step2">
+<h2 class="step-title">任务二：比较不同树木的生长特征，分析树木的固碳能力</h2>
+<div class="btn-box">
+    <button class="prev-btn" onclick="prevStep()">← 返回上一步</button>
+    <button class="reset-btn" onclick="resetAll()">恢复默认设置</button>
+</div>
+
+<div class="module-row">
+    <div class="module">
+        <div class="module-header">
+            <h2>所选树木信息表</h2>
+            <span class="module-tip">点击表头可降序排序</span>
+        </div>
+        <table class="data-table" id="treeTable">
+            <thead>
+                <tr>
+                    <th onclick="sortTable(0)">树木<br>名称</th>
+                    <th onclick="sortTable(1)">单株年固碳量<br>(kg)</th>
+                    <th onclick="sortTable(2)">树种<br>属性</th>
+                    <th onclick="sortTable(3)">树高<br>(m)</th>
+                    <th onclick="sortTable(4)">冠幅<br>(m)</th>
+                    <th onclick="sortTable(5)">胸径<br>(cm)</th>
+                    <th onclick="sortTable(6)">生长<br>速度</th>
+                    <th onclick="sortTable(7)">生长期</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+
+    <div class="module">
+        <div class="module-header">
+            <h2>综合对比柱状图</h2>
+            <span class="module-tip">点击对应图例进行单独显示</span>
+        </div>
+        <div class="legend-filter" id="legendFilter"></div>
+        <div class="chart-box"><canvas id="carbonChart"></canvas></div>
+        <div style="text-align:center;">
+            <button class="show-all-btn" onclick="showAllChart()">全部显示</button>
+        </div>
+    </div>
+</div>
+
+<div class="module module-full">
+    <div class="module-header"><h2>课堂作业</h2></div>
+    <div class="exercise-content">
+        <div class="exercise-left">
+            <div class="question-list">
+                <div class="question-item" id="q1">
+                    <div class="q-title">
+                        <span>第1题</span>
+                        <button class="toggle-btn" onclick="toggleCollapse('q1')">收起</button>
+                    </div>
+                    <div class="q-content">
+                        <p>1. 所选取的树木中固碳能力最强的是
+                            <select id="q1-1">
+                                <option value="">请选择</option>
+                            </select>
+                            ，最弱的是
+                            <select id="q1-2">
+                                <option value="">请选择</option>
+                            </select>。
+                        </p>
+                        <button class="check-btn" onclick="checkQ1()">提交答案</button>
+                        <div class="result" id="res1"></div>
+                    </div>
+                </div>
+                <div class="question-item" id="q2">
+                    <div class="q-title">
+                        <span>第2题</span>
+                        <button class="toggle-btn" onclick="toggleCollapse('q2')">收起</button>
+                    </div>
+                    <div class="q-content">
+                        <p>2. 分析<span id="strongTree">__</span>树木固碳能力强的原因。</p>
+                        <textarea class="answer-input" id="q2Text" rows="3" style="width:100%"></textarea>
+                        <button class="hint-btn" onclick="showHint('hint2')">显示思考提示</button>
+                        <div class="tip-text" id="hint2">思考提示：可从树体大小、生物量、叶片数量、生长周期、树种类型等角度作答</div>
+                        <button class="check-btn" onclick="checkQ2()">提交答案</button>
+                        <div class="result" id="res2"></div>
+                    </div>
+                </div>
+                <div class="question-item" id="q3">
+                    <div class="q-title">
+                        <span>第3题</span>
+                        <button class="toggle-btn" onclick="toggleCollapse('q3')">收起</button>
+                    </div>
+                    <div class="q-content">
+                        <p>3. 比较图表数据，你得到的结论有：</p>
+                        <div class="q3-row">
+                            （1）树木生物量（树高、冠幅、胸径、叶量等）越大，光合作用面积越
+                            <span class="opt-group" data-group="g1">
+                                <span class="radio-option" data-val="大" onclick="selectOpt(this)">大</span>
+                                <span class="radio-option" data-val="小" onclick="selectOpt(this)">小</span>
+                            </span>，
+                            <span class="opt-group" data-group="g2">
+                                <span class="radio-option" data-val="乔木" onclick="selectOpt(this)">乔木</span>
+                                <span class="radio-option" data-val="灌木" onclick="selectOpt(this)">灌木</span>
+                            </span>固碳能力更强。
+                        </div>
+                        <div class="q3-row">
+                            （2）（青壮年/老年）
+                            <span class="opt-group" data-group="g4">
+                                <span class="radio-option" data-val="青壮年" onclick="selectOpt(this)">青壮年</span>
+                                <span class="radio-option" data-val="老年" onclick="selectOpt(this)">老年</span>
+                            </span>
+                             树木生长速度更快，光合效率越
+                            <span class="opt-group" data-group="g3">
+                                <span class="radio-option" data-val="高" onclick="selectOpt(this)">高</span>
+                                <span class="radio-option" data-val="低" onclick="selectOpt(this)">低</span>
+                            </span>，因此固碳能力强。
+                        </div>
+                        <div class="q3-row">
+                            （3）生长期越长，光合时间越
+                            <span class="opt-group" data-group="g5">
+                                <span class="radio-option" data-val="长" onclick="selectOpt(this)">长</span>
+                                <span class="radio-option" data-val="短" onclick="selectOpt(this)">短</span>
+                            </span>，
+                            <span class="opt-group" data-group="g6">
+                                <span class="radio-option" data-val="常绿" onclick="selectOpt(this)">常绿</span>
+                                <span class="radio-option" data-val="落叶" onclick="selectOpt(this)">落叶</span>
+                            </span>树种的固碳能力更强。
+                        </div>
+                        <button class="check-btn" onclick="checkQ3()">提交答案</button>
+                        <div class="result" id="res3"></div>
+                    </div>
+                </div>
+                <div class="question-item" id="q4">
+                    <div class="q-title">
+                        <span>第4题</span>
+                        <button class="toggle-btn" onclick="toggleCollapse('q4')">收起</button>
+                    </div>
+                    <div class="q-content">
+                        <p>4. 根据以上分析，请你为我们校园的树木整体固碳能力提出2-3个建议：</p>
+                        <textarea class="answer-input" id="q4Text" rows="3" style="width:100%"></textarea>
+                        <button class="hint-btn" onclick="showHint('hint4')">显示思考提示</button>
+                        <div class="tip-text" id="hint4">思考提示：可从树种选择、搭配种植、日常养护、空间布局等方面思考</div>
+                        <button class="check-btn" onclick="checkQ4()">提交答案</button>
+                        <div class="result" id="res4"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="exercise-right">
+            <h3>参考答案与解析</h3>
+            <div class="answer-item" id="ans1">
+                <h4>第1题</h4>
+                <p class="answer-standard"><strong>标准答案：</strong>固碳能力最强：<span id="ans1Txt"></span>，固碳能力最弱：<span id="ans1Txt2"></span></p>
+                <p id="ans1Error" class="wrong" style="display:none;"><strong>错误原因：</strong>固碳能力看单株年固碳量数值，最强选数值最大的树木，最弱选数值最小的树木哦~</p>
+                <p><strong>详细解析：</strong>树木固碳能力强弱可以通过单株年固碳量直观判断，固碳量是树木通过光合作用吸收并固定二氧化碳的总量。在本次选取的四种树木中，对应树种年固碳数值最高，说明它每年吸收储存的二氧化碳最多，固碳能力最强；另一树种年固碳数值最低，吸收固定的二氧化碳最少，因此固碳能力最弱。</p>
+            </div>
+            <div class="answer-item" id="ans2">
+                <h4>第2题</h4>
+                <p id="ans2Error" class="wrong" style="display:none;"><strong>错误原因：</strong>未答出核心要点，可从树体大小、生物量、叶片数量、生长速度、树种类型等角度作答</p>
+                <p id="ans2Extra" class="answer-extra" style="display:none;"><strong>补充答案：</strong>还可以从树干生物量、根系吸收养分能力、光照利用率等角度分析</p>
+                <p><strong>详细解析：</strong><span id="ans2Content"></span></p>
+            </div>
+            <div class="answer-item" id="ans3">
+                <h4>第3题</h4>
+                <p class="answer-standard"><strong>标准答案：</strong>大、乔木；青壮年、高；长、常绿</p>
+                <p id="ans3Error" class="wrong" style="display:none;"><strong>错误原因：</strong>生物量、生长阶段、生长周期与光合能力的对应关系判断错误</p>
+                <p id="ans3Extra" class="answer-extra" style="display:none;"><strong>补充答案：</strong>落叶树种仅在生长期进行光合作用，固碳效率低于常绿树种</p>
+                <p><strong>详细解析：</strong>第一空：树木生物量包含树高、冠幅、胸径、叶量等，生物量越大，叶片分布范围与数量越多，光合作用面积也就越大。乔木树干高大、枝干繁茂，整体体量远大于灌木，固碳能力整体更强。第二空：处于青壮年阶段的树木生命力旺盛，生长速度更快，细胞活性高，光合效率也越高，因此固碳能力强。第三空：生长期越长，光合时间越久；常绿树种一年四季都能正常生长、进行光合作用，而落叶树种秋冬叶片脱落，光合中断，因此常绿树种的固碳能力更强。</p>
+            </div>
+            <div class="answer-item" id="ans4">
+                <h4>第4题</h4>
+                <p id="ans4Error" class="wrong" style="display:none;"><strong>错误原因：</strong>建议数量不足/未结合固碳知识点作答</p>
+                <p id="ans4Extra" class="answer-extra" style="display:none;"><strong>补充答案：</strong>还可以定期修剪病弱枝叶、保护树木生长环境、增加乡土固碳树种种植比例</p>
+                <p><strong>详细参考建议：</strong>第一，优先树种选择，多选高大常绿乔木，这类树种生物量大、全年可进行光合作用，固碳能力最强；第二，优化树种搭配，形成立体植被结构，提升整体光合总量；第三，加强日常养护，保证树木长势。</p>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+</div>
+
+<script>
+let selectedTrees = [];
+let treeChart = null;
+let originalTreeData = [];
+let currentHighlightCol = -1;
+let strongest = "", weakest = "";
+const speedMap = {"快":8,"中":5,"慢":2};
+const speedSortMap = {"快":3,"中":2,"慢":1};
+const GRAY_COLOR = 'rgba(204,204,204,0.4)';
+const chartDatasetOrder = [4,0,1,2,3];
+const colors = ['#E53E3E','#1A4D2E','#246B3F','#328F54','#47A86B'];
+const labelNames = ['年固碳量(kg)','树高(m)','冠幅(m)','胸径(cm)','生长速度'];
+const CARBON_IDX_IN_NEW = 0;
+
+function toggleCollapse(qid){
+    const item = document.getElementById(qid);
+    const btn = item.querySelector('.toggle-btn');
+    item.classList.toggle('collapsed');
+    btn.innerText = item.classList.contains('collapsed') ? '展开' : '收起';
+}
+function showHint(hintId){
+    const hint = document.getElementById(hintId);
+    hint.classList.toggle('show');
+}
+function selectOpt(el){
+    const group = el.closest('.opt-group');
+    const groupName = group.dataset.group;
+    document.querySelectorAll(`.opt-group[data-group="${groupName}"]`).forEach(g=>{
+        g.classList.remove('active');
+        g.querySelectorAll('.radio-option').forEach(opt=>opt.classList.remove('active'));
+    });
+    group.classList.add('active');
+    el.classList.add('active');
+}
+function hideAllAnswer(){
+    document.querySelectorAll('.answer-item').forEach(item=>item.classList.remove('show'));
+    document.querySelectorAll('[id^="ans"][id$="Error"], [id^="ans"][id$="Extra"]').forEach(el=>el.style.display='none');
+}
+function generateDynamicAnalysis(topTree,treeList){
+    const others = treeList.filter(t=>t.name!==topTree.name);
+    const features = [];
+    const avgHeight = others.reduce((sum,t)=>sum+t.height,0)/others.length;
+    if(topTree.height>avgHeight) features.push(`树高${topTree.height}m，明显高于本组其他树木，植株体量更大`);
+    const avgCrown = others.reduce((sum,t)=>sum+t.crown,0)/others.length;
+    if(topTree.crown>avgCrown) features.push(`冠幅达${topTree.crown}m，枝叶分布更广，叶片总量更多`);
+    const avgDbh = others.reduce((sum,t)=>sum+t.dbh,0)/others.length;
+    if(topTree.dbh>avgDbh) features.push(`胸径${topTree.dbh}cm，树干粗壮，生物量优势显著`);
+    if(topTree.speedText==="快") features.push(`生长速度快，有机物积累效率更高`);
+    else if(topTree.speedText==="中"&&others.some(t=>t.speedText==="慢")) features.push(`生长速度优于部分慢生树种`);
+    if(topTree.growth==="全年") features.push(`全年生长，无光合空档期`);
+    if(topTree.type.includes("常绿")) features.push(`常绿树种，四季可光合作用`);
+    let content = `${topTree.name}在四类树木中固碳能力最强。`;
+    content += features.join('，');
+    content += `。综合来看，该树种光合面积大、周期长，因此年固碳量最高。`;
+    return content;
+}
+function treeCardClick(card){
+    const name = card.dataset.name;
+    let idx = selectedTrees.findIndex(item=>item.name===name);
+    if(idx > -1){
+        card.classList.remove('selected');
+        selectedTrees.splice(idx,1);
+    }else{
+        if(selectedTrees.length >=4){
+            alert("最多只能选择4种树木！");
+            return;
+        }
+        card.classList.add('selected');
+        selectedTrees.push({
+            name:card.dataset.name,
+            type:card.dataset.type+"、"+card.dataset.evergreen,
+            speedText:card.dataset.speed,
+            speedVal:speedMap[card.dataset.speed],
+            growth:card.dataset.growth,
+            height:Number(card.dataset.height),
+            crown:Number(card.dataset.crown),
+            dbh:Number(card.dataset.dbh),
+            carbon:Number(card.dataset.carbon)
+        });
+    }
+}
+function nextStep(){
+    if(selectedTrees.length!==4){
+        alert("⚠️ 请选择4种树木后再进行下一步！");
+        return;
+    }
+    originalTreeData = JSON.parse(JSON.stringify(selectedTrees)).sort((a,b)=>b.carbon-a.carbon);
+    selectedTrees = JSON.parse(JSON.stringify(originalTreeData));
+    strongest = originalTreeData[0].name;
+    weakest = originalTreeData[originalTreeData.length-1].name;
+    document.getElementById('strongTree').innerText = strongest;
+    document.getElementById('ans2Content').innerText = generateDynamicAnalysis(originalTreeData[0],originalTreeData);
+
+    const sel1 = document.getElementById('q1-1');
+    const sel2 = document.getElementById('q1-2');
+    sel1.innerHTML = `<option value="">请选择</option>`;
+    sel2.innerHTML = `<option value="">请选择</option>`;
+    selectedTrees.forEach(t=>{
+        sel1.innerHTML += `<option value="${t.name}">${t.name}</option>`;
+        sel2.innerHTML += `<option value="${t.name}">${t.name}</option>`;
+    });
+    document.getElementById('step1').style.display = 'none';
+    document.getElementById('step2').style.display = 'block';
+    renderTable();
+    renderChart();
+    resetQuestionState();
+}
+function prevStep(){
+    document.getElementById('step2').style.display = 'none';
+    document.getElementById('step1').style.display = 'block';
+    selectedTrees = [];
+    document.querySelectorAll('.tree-card').forEach(c=>c.classList.remove('selected'));
+    if(treeChart) treeChart.destroy();
+    resetQuestionState();
+}
+function resetAll(){
+    selectedTrees = JSON.parse(JSON.stringify(originalTreeData));
+    currentHighlightCol = -1;
+    renderTable();
+    renderChart();
+    resetQuestionState();
+}
+function resetQuestionState(){
+    document.getElementById('q2').style.display = 'none';
+    document.getElementById('q3').style.display = 'none';
+    document.getElementById('q4').style.display = 'none';
+    document.querySelectorAll('.result').forEach(r=>r.innerHTML='');
+    document.querySelectorAll('textarea').forEach(i=>i.value='');
+    document.querySelectorAll('select').forEach(s=>s.selectedIndex=0);
+    document.querySelectorAll('.opt-group').forEach(g=>g.classList.remove('active'));
+    document.querySelectorAll('.radio-option').forEach(opt=>opt.classList.remove('active'));
+    document.querySelectorAll('.question-item').forEach(item=>{
+        item.classList.remove('collapsed');
+        item.querySelector('.toggle-btn').innerText = '收起';
+    });
+    document.querySelectorAll('.tip-text').forEach(tip=>tip.classList.remove('show'));
+    hideAllAnswer();
+}
+function renderTable(){
+    const tbody = document.getElementById('tableBody');
+    tbody.innerHTML = "";
+    selectedTrees.forEach(tree=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+        <td>${tree.name}</td>
+        <td class="carbon-col">${tree.carbon}</td>
+        <td>${tree.type}</td>
+        <td>${tree.height}</td>
+        <td>${tree.crown}</td>
+        <td>${tree.dbh}</td>
+        <td>${tree.speedText}</td>
+        <td>${tree.growth}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+function sortTable(colIndex){
+    const rows = Array.from(document.querySelectorAll('#tableBody tr'));
+    rows.sort((a,b)=>{
+        const aVal = a.cells[colIndex].innerText.trim();
+        const bVal = b.cells[colIndex].innerText.trim();
+        if(colIndex===6) return speedSortMap[bVal]-speedSortMap[aVal];
+        if([1,3,4,5].includes(colIndex)) return Number(bVal)-Number(aVal);
+        return bVal.localeCompare(aVal);
+    });
+    const tbody = document.getElementById('tableBody');
+    tbody.innerHTML = "";
+    rows.forEach(r=>tbody.appendChild(r));
+    highlightTableColumn(colIndex);
+    const map = [null,0,null,1,2,3,4,null];
+    if(map[colIndex]!==null) setChartHighlight(map[colIndex]);
+    highlightMaxValueTree(colIndex);
+}
+function highlightMaxValueTree(colIndex){
+    document.querySelectorAll('.data-table td:first-child').forEach(td=>td.classList.remove('tree-name-highlight'));
+    const numericCols = [1,3,4,5,6];
+    if(!numericCols.includes(colIndex)) return;
+    const rows = Array.from(document.querySelectorAll('#tableBody tr'));
+    let maxVal = -Infinity,maxRow=null;
+    rows.forEach(row=>{
+        const cellVal = row.cells[colIndex].innerText.trim();
+        let v = colIndex===6 ? speedSortMap[cellVal]||0 : Number(cellVal)||0;
+        if(v>maxVal){maxVal=v;maxRow=row;}
+    });
+    if(maxRow) maxRow.cells[0].classList.add('tree-name-highlight');
+}
+function highlightTableColumn(colIndex){
+    currentHighlightCol = colIndex;
+    document.querySelectorAll('td,th').forEach(c=>{
+        c.classList.remove('highlight-col');
+        if(c.cellIndex===colIndex&&c.cellIndex!==1) c.classList.add('highlight-col');
+    });
+}
+function renderChart(){
+    const ctx = document.getElementById('carbonChart').getContext('2d');
+    const labels = originalTreeData.map(t=>t.name);
+    const datasets = [];
+    chartDatasetOrder.forEach((oldIdx,newIdx)=>{
+        let dataArr;
+        switch(oldIdx){
+            case 0:dataArr=originalTreeData.map(t=>t.height);break;
+            case 1:dataArr=originalTreeData.map(t=>t.crown);break;
+            case 2:dataArr=originalTreeData.map(t=>t.dbh);break;
+            case 3:dataArr=originalTreeData.map(t=>t.speedVal);break;
+            case 4:dataArr=originalTreeData.map(t=>t.carbon);break;
+        }
+        datasets.push({label:labelNames[newIdx],data:dataArr,backgroundColor:colors[newIdx]});
+    });
+    if(treeChart) treeChart.destroy();
+    treeChart = new Chart(ctx,{
+        type:'bar',
+        data:{labels,datasets},
+        options:{
+            responsive:true,
+            maintainAspectRatio:false,
+            animation:{duration:500},
+            plugins:{legend:{display:false}},
+            scales:{y:{beginAtZero:true},x:{grid:{display:false}}}
+        }
+    });
+    renderLegend();
+}
+function renderLegend(){
+    const box = document.getElementById('legendFilter');
+    box.innerHTML = "";
+    treeChart.data.datasets.forEach((ds,i)=>{
+        const div = document.createElement('div');
+        div.className = 'legend-item '+(i===CARBON_IDX_IN_NEW?'carbon-legend':'');
+        div.innerHTML = `<div class="legend-color" style="background:${ds.backgroundColor}"></div><span>${ds.label}</span>`;
+        div.onclick = ()=>toggleDataset(i);
+        box.appendChild(div);
+    });
+}
+function toggleDataset(idx){
+    if(idx===CARBON_IDX_IN_NEW) return;
+    setChartHighlight(idx);
+    document.querySelectorAll('.legend-item').forEach((it,i)=>it.classList.toggle('active',i===idx));
+}
+function setChartHighlight(activeIdx){
+    treeChart.data.datasets.forEach((ds,i)=>{
+        if(i===CARBON_IDX_IN_NEW) return;
+        ds.backgroundColor = i===activeIdx ? colors[i] : GRAY_COLOR;
+    });
+    treeChart.update();
+}
+function showAllChart(){
+    treeChart.data.datasets.forEach((ds,i)=>ds.backgroundColor=colors[i]);
+    treeChart.update();
+    document.querySelectorAll('.legend-item').forEach(i=>i.classList.remove('active'));
+}
+function checkQ1(){
+    hideAllAnswer();
+    const a1 = document.getElementById('q1-1').value;
+    const a2 = document.getElementById('q1-2').value;
+    const res = document.getElementById('res1');
+    const ansBox = document.getElementById('ans1');
+    if(a1===strongest&&a2===weakest){
+        res.innerHTML = '✅ 回答正确！';
+        res.className = 'result correct';
+        document.getElementById('ans1Txt').innerText = strongest;
+        document.getElementById('ans1Txt2').innerText = weakest;
+        ansBox.classList.add('show');
+        document.getElementById('q2').style.display = 'block';
+    }else{
+        res.innerHTML = '❌ 答案错误，请重新选择';
+        res.className = 'result wrong';
+        document.getElementById('ans1Error').style.display='block';
+        ansBox.classList.add('show');
+    }
+}
+// 已优化：放松第2题判定标准，覆盖各类表述
+function checkQ2(){
+    hideAllAnswer();
+    const val = document.getElementById('q2Text').value.trim();
+    const res = document.getElementById('res2');
+    const ansBox = document.getElementById('ans2');
+    // 扩展关键词库，覆盖各类形容词、描述性表述
+    const keys = [
+        // 树体/生物量类（含形容词、最高级）
+        '高大','粗壮','茂盛','茂密','繁盛','庞大','旺盛','巨大','雄伟','粗壮',
+        '生物量','体量','体型','树体','树大','长得大','个子大',
+        '树高','冠幅','胸径','树干粗','树枝多','枝干多',
+        '最大','最高','最粗','最多','最茂盛',
+        // 叶片类
+        '树叶','叶片','叶量','叶子','枝叶','叶面积',
+        '多','密','繁茂','茂密',
+        // 生长类
+        '生长','速度','快','旺盛','生长期','全年','周期长','速生','长得快',
+        '青壮年','年轻','活力强',
+        // 光合类
+        '光合','光合作用','光合效率','光合面积','光合时间',
+        // 树种类
+        '常绿','乔木','常绿乔木','高大乔木',
+        // 固碳相关
+        '固碳','吸碳','吸收二氧化碳','碳汇'
+    ];
+    let isCorrect = keys.some(k=>val.includes(k));
+    if(isCorrect){
+        res.innerHTML = '✅ 回答正确！';
+        res.className = 'result correct';
+        document.getElementById('ans2Extra').style.display='block';
+        ansBox.classList.add('show');
+        document.getElementById('q3').style.display = 'block';
+    }else{
+        res.innerHTML = '❌ 未答出关键要点，请重新作答';
+        res.className = 'result wrong';
+        document.getElementById('ans2Error').style.display='block';
+        ansBox.classList.add('show');
+    }
+}
+function checkQ3(){
+    hideAllAnswer();
+    const g1 = document.querySelector('.opt-group[data-group="g1"] .radio-option.active')?.dataset.val||"";
+    const g2 = document.querySelector('.opt-group[data-group="g2"] .radio-option.active')?.dataset.val||"";
+    const g3 = document.querySelector('.opt-group[data-group="g3"] .radio-option.active')?.dataset.val||"";
+    const g4 = document.querySelector('.opt-group[data-group="g4"] .radio-option.active')?.dataset.val||"";
+    const g5 = document.querySelector('.opt-group[data-group="g5"] .radio-option.active')?.dataset.val||"";
+    const g6 = document.querySelector('.opt-group[data-group="g6"] .radio-option.active')?.dataset.val||"";
+    const res = document.getElementById('res3');
+    const ansBox = document.getElementById('ans3');
+    
+    const isRight = g1==="大"&&g2==="乔木"&&g3==="高"&&g4==="青壮年"&&g5==="长"&&g6==="常绿";
+    if(isRight){
+        res.innerHTML = '✅ 回答正确！';
+        res.className = 'result correct';
+        document.getElementById('ans3Extra').style.display='block';
+        ansBox.classList.add('show');
+        document.getElementById('q4').style.display = 'block';
+    }else{
+        res.innerHTML = '❌ 答案有误，请重新勾选';
+        res.className = 'result wrong';
+        document.getElementById('ans3Error').style.display='block';
+        ansBox.classList.add('show');
+    }
+}
+function checkQ4(){
+    hideAllAnswer();
+    const val = document.getElementById('q4Text').value.trim();
+    const res = document.getElementById('res4');
+    const ansBox = document.getElementById('ans4');
+    if(val.length>=15){
+        res.innerHTML = '✅ 作答完成！';
+        res.className = 'result correct';
+        document.getElementById('ans4Extra').style.display='block';
+        ansBox.classList.add('show');
+    }else{
+        res.innerHTML = '❌ 内容过少，请提出2-3个完整建议';
+        res.className = 'result wrong';
+        document.getElementById('ans4Error').style.display='block';
+        ansBox.classList.add('show');
+    }
+}
+</script>
+</body>
+</html>
